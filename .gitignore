@@ -179,3 +179,5 @@ cython_debug/
 *.npy
 *.txt
 *.pkl
+
+.DS_Store

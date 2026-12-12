@@ -1,4 +1,5 @@
 # coding: utf-8
+import os
 import sys
 sys.path.append('..')
 
@@ -13,7 +14,7 @@ from common.util import eval_seq2seq
 from attention_seq2seq import AttentionSeq2seq
 
 # 1.读入数据
-(x_train, t_train), (x_test, t_test) = sequence.load_data('date.txt')
+(x_train, t_train), (x_test, t_test) = sequence.load_data('date.xtxt')
 char_to_id, id_to_char = sequence.get_vocab()
 
 # 反转输入语句
@@ -36,7 +37,13 @@ trainer = Trainer(model, optimizer)
 acc_list = []
 for epoch in range(max_epoch):
     # 1epoch训练
-    trainer.fit(x_train, t_train, max_epoch=1, batch_size=batch_size)
+    trainer.fit(
+        x_train,
+        t_train,
+        max_epoch=1,
+        batch_size=batch_size,
+        epoch_offset=epoch,
+    )
 
     # 训练完成 更新一轮参数 评估结果
     correct_num = 0
@@ -52,9 +59,20 @@ for epoch in range(max_epoch):
 # 5.模型下载
 model.save_params()
 
-x = np.arange(len(acc_list))
-plt.plot(x, acc_list, marker='o')
+history_path = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'attention_seq2seq_history.npz'
+)
+np.savez(
+    history_path,
+    epochs=np.arange(1, len(acc_list) + 1),
+    accuracy=np.asarray(acc_list),
+)
+
+epochs = np.arange(1, len(acc_list) + 1)
+plt.plot(epochs, acc_list, marker='o')
 plt.xlabel('epochs')
 plt.ylabel('accuracy')
 plt.ylim(-0.05, 1.05)
+plt.xticks(epochs)
 plt.show()

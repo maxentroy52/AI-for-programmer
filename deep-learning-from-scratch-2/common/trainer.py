@@ -17,7 +17,8 @@ class Trainer:
         # 所以 间隔着打 比如20次迭代算一次平均loss
         self.eval_interval = None
 
-    def fit(self, x, t, max_epoch=10, batch_size=32, eval_interval = 20):
+    def fit(self, x, t, max_epoch=10, batch_size=32, eval_interval = 20,
+            epoch_offset=0):
         data_size = len(x)
         max_iters = data_size//batch_size
         self.eval_interval = eval_interval
@@ -52,7 +53,7 @@ class Trainer:
                 # 2.定期输出
                 if (iters + 1) % eval_interval == 0:
                     avg_loss = total_loss / loss_count
-                    print('|epoch %d | iter %d / %d | loss %.2f' % (epoch + 1, iters + 1, max_iters, avg_loss))
+                    print('|epoch %d | iter %d / %d | loss %.2f' % (epoch_offset + epoch + 1, iters + 1, max_iters, avg_loss))
                     self.loss_list.append(avg_loss)
                     total_loss = 0
                     loss_count = 0

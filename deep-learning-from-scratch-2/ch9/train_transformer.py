@@ -56,6 +56,7 @@ def main():
             max_epoch=1,
             batch_size=batch_size,
             eval_interval=eval_interval,
+            epoch_offset=epoch,
         )
 
         correct_num = 0
@@ -77,6 +78,16 @@ def main():
 
     # 5. 保存参数 并绘制每轮验证集准确率.
     model.save_params()
+
+    history_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        'transformer_history.npz',
+    )
+    np.savez(
+        history_path,
+        epochs=np.arange(1, len(acc_list) + 1),
+        accuracy=np.asarray(acc_list),
+    )
 
     epochs = np.arange(1, len(acc_list) + 1)
     plt.plot(epochs, acc_list, marker='o')
