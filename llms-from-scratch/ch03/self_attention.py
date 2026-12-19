@@ -2,6 +2,8 @@
 
 import torch
 import torch.nn as nn
+from torch.nn.modules import dropout
+
 
 class SelfAttention_v1(nn.Module):
     def __init__(self, d_in, d_out):
@@ -97,6 +99,22 @@ def test_causal_self_attention():
     # 第二种
     # 拿到attn_scores 直接masked operation
     # 然后normalized(softmax) 但这里需要技巧 masked to -inf
+    # 因为如果Masked to 0, softmax归一化的时候 每个值会先算softmax
+    # 0的softmax是0.5 用它再算整体归一化的时候 贡献较多
+    # 所以只能marked to -inf
+
+    # 上三角变成1 为1的替换成-inf
+    context_len = attn_scores.shape[0]
+    mask = torch.triu(torch.ones(context_len, context_len), diagonal=1)
+    masked_attn_scores = attn_scores.masked_fill(mask.bool(), -torch.inf)
+
+    d_k = keys.shape[-1]
+    attn_weights = torch.softmax(masked_attn_scores / d_k**0.5, dim=-1)
+    print(attn_weights)
+
+    dropout = nn.Dropout(0.5)
+    attn_weights_dropout = dropout(attn_weights)
+    print(attn_weights_dropout)
 
 # test_self_attn()
 test_causal_self_attention()
