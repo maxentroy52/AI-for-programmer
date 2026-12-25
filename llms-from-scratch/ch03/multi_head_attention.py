@@ -7,19 +7,19 @@
 # from different representation subspaces at different positions.
 
 import torch
-from causal_attention import CausalAttention
-
-class MultiHeadAttentionWrapper(torch.nn.Module):
-    def __init__(self, d_in, d_out, context_len, dropout, num_heads, qkv_bias=False):
-        super().__init__()
-
-        self.heads = torch.nn.ModuleList(
-            [ CausalAttention(d_in, d_out, context_len, dropout, qkv_bias)
-              for _ in range(num_heads)]
-        )
-
-    def forward(self, x):
-        return torch.cat([head.forward(x) for head in self.heads], dim=-1)
+# from causal_attention import CausalAttention
+#
+# class MultiHeadAttentionWrapper(torch.nn.Module):
+#     def __init__(self, d_in, d_out, context_len, dropout, num_heads, qkv_bias=False):
+#         super().__init__()
+#
+#         self.heads = torch.nn.ModuleList(
+#             [ CausalAttention(d_in, d_out, context_len, dropout, qkv_bias)
+#               for _ in range(num_heads)]
+#         )
+#
+#     def forward(self, x):
+#         return torch.cat([head.forward(x) for head in self.heads], dim=-1)
 
 def test_multi_head_attention_wrapper():
     print("test_multi_head_attention_wrapper")
@@ -155,4 +155,4 @@ def test_multi_head_attention():
     print("context_vecs", context_vecs)
     print("context_vecs.shape", context_vecs.shape)
 
-test_multi_head_attention()
+# test_multi_head_attention()

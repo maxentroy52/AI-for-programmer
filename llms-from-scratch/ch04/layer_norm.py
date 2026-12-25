@@ -64,5 +64,5 @@ def test_layer_norm():
     print("Mean:", mean)
     print("Variance:", var)
 
-test_layer_norm()
+# test_layer_norm()
 
